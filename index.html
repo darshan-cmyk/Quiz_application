@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Quiz Application</title>
+
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background: #a8e8f8;
+    }
+
+    .quiz-container {
+        background: white;
+        width: 420px;
+        margin: 50px auto;
+        padding: 20px;
+        border-radius: 10px;
+        box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+
+    h2 {
+        text-align: center;
+    }
+
+    #timer {
+        text-align: right;
+        color: red;
+        font-weight: bold;
+    }
+
+    #question {
+        font-size: 18px;
+        margin: 15px 0;
+    }
+
+    #options button {
+        display: block;
+        width: 100%;
+        padding: 10px;
+        margin: 6px 0;
+        cursor: pointer;
+        border: none;
+        background: #f0f0f0;
+        font-size: 15px;
+    }
+
+    #options button:hover {
+        background: #dcdcdc;
+    }
+
+    .correct {
+        background-color: #4CAF50 !important; /* green */
+        color: white;
+    }
+
+    .wrong {
+        background-color: #f44336 !important; /* red */
+        color: white;
+    }
+</style>
+</head>
+
+<body>
+
+<div class="quiz-container">
+    <h2>Quiz Application</h2>
+    <div id="timer">Time: 10</div>
+    <div id="question"></div>
+    <div id="options"></div>
+</div>
+
+<script>
+    let questions = [
+        {
+            question: "Which data structure follows FIFO?",
+            options: ["Stack", "Queue", "Array", "Tree"],
+            answer: "Queue"
+        },
+        {
+            question: "Which keyword is used to define a function in Python?",
+            options: ["function", "def", "define", "fun"],
+            answer: "def"
+        },
+        {
+            question: "HTML stands for?",
+            options: [
+                "Hyper Text Markup Language",
+                "High Text Machine Language",
+                "Hyper Tool Markup Language",
+                "Hyperlinks and Text Mark Language"
+            ],
+            answer: "Hyper Text Markup Language"
+        },
+        {
+            question: "Which symbol is used for single-line comment in JavaScript?",
+            options: ["/* */", "#", "//", "<!-- -->"],
+            answer: "//"
+        },
+        {
+            question: "Which company developed Java?",
+            options: ["Microsoft", "Google", "Sun Microsystems", "Apple"],
+            answer: "Sun Microsystems"
+        }
+    ];
+
+    let currentQuestion = 0;
+    let score = 0;
+    let timeLeft = 10;
+    let timer;
+
+    function shuffle(array) {
+        return array.sort(() => Math.random() - 0.5);
+    }
+
+    questions = shuffle(questions);
+
+    function loadQuestion() {
+        timeLeft = 10;
+        document.getElementById("timer").innerText = "Time: " + timeLeft;
+
+        timer = setInterval(() => {
+            timeLeft--;
+            document.getElementById("timer").innerText = "Time: " + timeLeft;
+
+            if (timeLeft === 0) {
+                clearInterval(timer);
+                showCorrectAnswer(null); // time up
+            }
+        }, 1000);
+
+        let q = questions[currentQuestion];
+        document.getElementById("question").innerText = q.question;
+
+        let optionsDiv = document.getElementById("options");
+        optionsDiv.innerHTML = "";
+
+        let shuffledOptions = shuffle([...q.options]);
+
+        shuffledOptions.forEach(option => {
+            let btn = document.createElement("button");
+            btn.innerText = option;
+            btn.onclick = () => checkAnswer(btn, option);
+            optionsDiv.appendChild(btn);
+        });
+    }
+
+    function checkAnswer(button, selectedOption) {
+        clearInterval(timer);
+        disableButtons();
+
+        if (selectedOption === questions[currentQuestion].answer) {
+            button.classList.add("correct");
+            score += 4;
+        } else {
+            button.classList.add("wrong");
+            highlightCorrectAnswer();
+            score -= 1;
+        }
+
+        setTimeout(nextQuestion, 2000);
+    }
+
+    function showCorrectAnswer() {
+        disableButtons();
+        highlightCorrectAnswer();
+        setTimeout(nextQuestion, 2000);
+    }
+
+    function highlightCorrectAnswer() {
+        let buttons = document.querySelectorAll("#options button");
+        buttons.forEach(btn => {
+            if (btn.innerText === questions[currentQuestion].answer) {
+                btn.classList.add("correct");
+            }
+        });
+    }
+
+    function disableButtons() {
+        let buttons = document.querySelectorAll("#options button");
+        buttons.forEach(btn => btn.disabled = true);
+    }
+
+    function nextQuestion() {
+        currentQuestion++;
+
+        if (currentQuestion < questions.length) {
+            loadQuestion();
+        } else {
+            document.querySelector(".quiz-container").innerHTML = `
+                <h2>Quiz Completed</h2>
+                <p>Final Score: ${score}</p>
+                <button onclick="location.reload()">Retake Quiz</button>
+            `;
+        }
+    }
+
+    loadQuestion();
+</script>
+
+</body>
+</html>
